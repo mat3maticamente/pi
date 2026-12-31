@@ -106,19 +106,23 @@
   .tab.soon small{margin-left:auto;font-size:12px;color:#86a7c0;border:1px solid var(--dim);border-radius:99px;padding:2px 8px;font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
   .panel .sep{height:2px;background:rgba(95,227,255,.15);margin:8px 0}
   @media (max-width:520px){ .brand span.t{display:none} main{padding-top:80px} }
+  .wm{font-family:var(--font);font-weight:900;color:#f4fbff;letter-spacing:-.01em;
+    text-shadow:0 0 6px rgba(170,240,255,.85),0 0 16px rgba(40,170,255,.5)}
+  .wm b{font-weight:900;color:var(--gold);text-shadow:0 0 6px rgba(255,210,74,.8),0 0 16px rgba(255,180,40,.45)}
+  .tab .yt{width:28px;height:20px;vertical-align:middle;filter:drop-shadow(0 0 6px rgba(255,0,0,.45))}
 </style>
 </head>
 <body>
 <canvas id="rain"></canvas>
-<button class="brand" id="brand" type="button" aria-label="Abrir menú"><img src="logo.png" alt=""><span class="t">Matemáticamente</span><span class="burger"><i></i><i></i><i></i></span></button>
+<button class="brand" id="brand" type="button" aria-label="Abrir menú"><img src="logo.png" alt=""><span class="t"><span class="wm">mate<b>m</b>ática<b>m</b>ente</span></span><span class="burger"><i></i><i></i><i></i></span></button>
 <div class="shade" id="shade"></div>
 <nav class="panel" id="panel" aria-label="Menú">
-  <div class="head"><img src="logo.png" alt="">Matemáticamente<button class="x" id="close" type="button" aria-label="Cerrar">×</button></div>
+  <div class="head"><img src="logo.png" alt=""><span class="wm">mate<b>m</b>ática<b>m</b>ente</span><button class="x" id="close" type="button" aria-label="Cerrar">×</button></div>
   <a class="tab on" href="./"><span class="ic">π</span>Busca tu número en π</a>
   <div class="tab soon"><span class="ic">✦</span>Próximamente<small>PRONTO</small></div>
   <div class="tab soon"><span class="ic">✦</span>Próximamente<small>PRONTO</small></div>
   <div class="sep"></div>
-  <a class="tab" href="https://www.youtube.com/@mat3maticamente" target="_blank" rel="noopener"><span class="ic">▶</span>Canal de YouTube</a>
+  <a class="tab" href="https://www.youtube.com/@mat3maticamente" target="_blank" rel="noopener"><span class="ic"><svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg></span>@mat3maticamente</a>
 </nav>
 
 <main>
