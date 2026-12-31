@@ -80,10 +80,47 @@
   footer a:hover{border-bottom-color:var(--acc)}
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(200px);opacity:0;background:var(--green);color:#04101f;font-size:18px;padding:12px 24px;border-radius:999px;transition:transform .3s, opacity .3s;z-index:5}
   .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+  /* ---- marca + panel lateral */
+  .brand{position:fixed;top:16px;left:18px;z-index:20;display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;
+    background:rgba(4,16,31,.7);border:2px solid rgba(95,227,255,.45);border-radius:999px;color:var(--ink);font-family:var(--font);font-size:19px;
+    backdrop-filter:blur(6px);box-shadow:0 0 16px rgba(95,227,255,.2)}
+  .brand:hover{border-color:var(--acc);box-shadow:0 0 22px rgba(95,227,255,.45)}
+  .brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 10px rgba(95,227,255,.6)}
+  .brand .burger{display:inline-flex;flex-direction:column;gap:4px;margin-left:4px}
+  .brand .burger i{display:block;width:16px;height:2px;border-radius:2px;background:var(--acc)}
+  .shade{position:fixed;inset:0;z-index:30;background:rgba(1,4,10,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+  .panel{position:fixed;top:0;left:0;bottom:0;z-index:31;width:min(320px,86vw);padding:22px 18px;display:flex;flex-direction:column;gap:10px;
+    background:linear-gradient(180deg,#0a2340,#04101f);border-right:2px solid rgba(95,227,255,.5);box-shadow:0 0 40px rgba(40,170,255,.35);
+    transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.9,.3,1);text-align:left}
+  body.menu .panel{transform:none} body.menu .shade{opacity:1;pointer-events:auto}
+  .panel .head{display:flex;align-items:center;gap:12px;font-size:21px;margin-bottom:12px}
+  .panel .head img{width:48px;height:48px;border-radius:50%;box-shadow:0 0 12px rgba(95,227,255,.6)}
+  .panel .x{margin-left:auto;font-size:26px;line-height:1;color:var(--acc);background:none;padding:4px 8px}
+  .tab{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;font-size:18px;color:var(--ink);text-decoration:none;
+    border:2px solid transparent;background:rgba(95,227,255,.05)}
+  .tab .ic{width:30px;text-align:center;font-size:22px;color:var(--acc)}
+  .tab.on{border-color:var(--gold);background:rgba(255,210,74,.1)} .tab.on .ic{color:var(--gold)}
+  a.tab:hover{border-color:rgba(95,227,255,.6)}
+  .tab.soon{color:var(--dim);cursor:default} .tab.soon .ic{color:var(--dim)}
+  .tab.soon small{margin-left:auto;font-size:12px;color:#86a7c0;border:1px solid var(--dim);border-radius:99px;padding:2px 8px;font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+  .panel .sep{height:2px;background:rgba(95,227,255,.15);margin:8px 0}
+  @media (max-width:520px){ .brand span.t{display:none} main{padding-top:80px} }
 </style>
 </head>
 <body>
 <canvas id="rain"></canvas>
+<button class="brand" id="brand" type="button" aria-label="Abrir menú"><img src="logo.png" alt=""><span class="t">Matemáticamente</span><span class="burger"><i></i><i></i><i></i></span></button>
+<div class="shade" id="shade"></div>
+<nav class="panel" id="panel" aria-label="Menú">
+  <div class="head"><img src="logo.png" alt="">Matemáticamente<button class="x" id="close" type="button" aria-label="Cerrar">×</button></div>
+  <a class="tab on" href="./"><span class="ic">π</span>Busca tu número en π</a>
+  <div class="tab soon"><span class="ic">✦</span>Próximamente<small>PRONTO</small></div>
+  <div class="tab soon"><span class="ic">✦</span>Próximamente<small>PRONTO</small></div>
+  <div class="sep"></div>
+  <a class="tab" href="https://www.youtube.com/@mat3maticamente" target="_blank" rel="noopener"><span class="ic">▶</span>Canal de YouTube</a>
+</nav>
+
 <main>
   <div class="pi" aria-hidden="true">π</div>
   <h1>¿Dónde está <b>tu número</b> dentro de pi?</h1>
@@ -208,6 +245,13 @@ function copy(txt) {
 $("#f").addEventListener("submit", e => { e.preventDefault(); search(); });
 $("#q").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
 document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#q").value = c.dataset.v; search(); });
+
+
+// ---- menú lateral
+const toggle = on => document.body.classList.toggle("menu", on);
+$("#brand").onclick = () => toggle(true);
+$("#close").onclick = $("#shade").onclick = () => toggle(false);
+addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
 
 // ---- background digit rain (pi digits, subtle)
 const cv = $("#rain"), cx = cv.getContext("2d"); let cols = [], W, H;
