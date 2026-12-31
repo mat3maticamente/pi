@@ -195,8 +195,9 @@ function search(from = 0) {
   if (i < 0) { from ? showEnd(q) : showMiss(q); return; }
   let count = 0, k = -1; while ((k = PI.indexOf(q, k + 1)) >= 0) count++;
   let nth = 0; k = -1; while ((k = PI.indexOf(q, k + 1)) >= 0 && k <= i) nth++;
+  const prev = cur && cur.q === q && from > 0 ? cur.i + 1 : null;
   cur = { q, i, count, nth };
-  show();
+  prev ? update(prev) : show();
 }
 function strip(i, len) {
   const L = 14, a = Math.max(0, i - L), b = Math.min(PI.length, i + len + L);
@@ -210,13 +211,26 @@ function show() {
       <div class="lbl">El <b style="color:var(--acc)">${q}</b> aparece en la posición</div>
       <div class="pos" id="pos">0</div>
       <div class="strip">${strip(i, q.length)}</div>
-      <div class="meta">${count === 1 ? "Solo sale <b>1 vez</b>" : `Sale <b>${fmt(count)} veces</b>`} en los primeros 10 millones${count > 1 ? ` · esta es la <b>${fmt(nth)}.ª</b>` : ""}</div>
+      <div class="meta">${count === 1 ? "Solo sale <b>1 vez</b>" : `Sale <b>${fmt(count)} veces</b>`} en los primeros 10 millones${count > 1 ? ` · esta es la <b id="nth">${fmt(nth)}.ª</b>` : ""}</div>
       <div class="acts">
         <button class="act gold" id="copy" type="button">📋 Copiar para comentar</button>
         ${nth < count ? '<button class="act" id="next" type="button">Siguiente aparición →</button>' : ""}
       </div>
     </div>`;
-  countUp($("#pos"), i + 1);
+  countUp($("#pos"), 0, i + 1);
+  wire();
+}
+// siguiente aparición: misma tarjeta, solo cambia el número (cuenta desde el anterior)
+function update(from) {
+  const { q, i, count, nth } = cur;
+  countUp($("#pos"), from, i + 1);
+  $(".strip").innerHTML = strip(i, q.length);
+  if ($("#nth")) $("#nth").textContent = fmt(nth) + ".ª";
+  if (nth >= count && $("#next")) $("#next").remove();
+  wire();
+}
+function wire() {
+  const { q, i } = cur;
   $("#copy").onclick = () => copy(`Mi número ${q} sale en la posición ${fmt(i + 1)} de π 🥧`);
   if ($("#next")) $("#next").onclick = () => search(i + 1);
 }
@@ -231,10 +245,11 @@ function showMiss(q) {
 function showEnd(q) {
   const b = $("#next"); if (b) b.remove();
 }
-function countUp(el, to) {
-  const t0 = performance.now(), D = 900;
-  const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(step); };
+let anim = 0;
+function countUp(el, from, to) {
+  const t0 = performance.now(), D = 900, id = ++anim;
+  const step = t => { if (id !== anim) return; const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e)); if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function copy(txt) {
