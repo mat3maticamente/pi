@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Busca tu número en π</title>
 <meta name="description" content="Escribe tu fecha de nacimiento o cualquier número y descubre en qué posición aparece dentro de los 10 millones de primeras cifras de pi.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="matemáticamente">
+<meta property="og:title" content="¿Dónde está tu número dentro de pi?">
+<meta property="og:description" content="Escribe tu fecha de nacimiento y descubre en qué posición aparece dentro de los 10 millones de primeras cifras de π.">
+<meta property="og:url" content="https://mat3maticamente.github.io/pi/">
+<meta property="og:image" content="https://mat3maticamente.github.io/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -127,8 +135,8 @@
   <div class="head"><img src="logo.png" alt=""><span class="wm">mate<b>m</b>ática<b>m</b>ente</span><button class="x" id="close" type="button" aria-label="Cerrar">×</button></div>
   <a class="tab" href="/"><span class="ic">⌂</span>Inicio</a>
   <a class="tab on" href="./"><span class="ic">π</span>Busca tu número en π</a>
-  <div class="tab soon"><span class="ic">✦</span>Próximamente<small>PRONTO</small></div>
-  <div class="tab soon"><span class="ic">✦</span>Próximamente<small>PRONTO</small></div>
+  <a class="tab" href="/monty/"><span class="ic">?</span>¿Cambiarías de puerta?</a>
+  <a class="tab" href="/calculo/"><span class="ic">×</span>Cálculo mental</a>
   <div class="sep"></div>
   <a class="tab" href="https://www.youtube.com/@mat3maticamente" target="_blank" rel="noopener"><span class="ic"><svg class="yt" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg></span>@mat3maticamente</a>
   <a class="tab" href="https://www.instagram.com/mat3maticament3/" target="_blank" rel="noopener"><span class="ic"><svg class="yt" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igg" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#igg)"/><rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.1" fill="#fff"/></svg></span>@mat3maticament3</a>
@@ -226,7 +234,8 @@ function show() {
       <div class="strip">${strip(i, q.length)}</div>
       <div class="meta">${count === 1 ? "Solo sale <b>1 vez</b>" : `Sale <b>${fmt(count)} veces</b>`} en los primeros 10 millones${count > 1 ? ` · esta es la <b id="nth">${fmt(nth)}.ª</b>` : ""}</div>
       <div class="acts">
-        <button class="act gold" id="copy" type="button">📋 Copiar para comentar</button>
+        <button class="act gold" id="share" type="button">📤 Compartir imagen</button>
+        <button class="act" id="copy" type="button">📋 Copiar para comentar</button>
         ${nth < count ? '<button class="act" id="next" type="button">Siguiente aparición →</button>' : ""}
       </div>
     </div>`;
@@ -245,6 +254,7 @@ function update(from) {
 function wire() {
   const { q, i } = cur;
   $("#copy").onclick = () => copy(`Mi número ${q} sale en la posición ${fmt(i + 1)} de π 🥧`);
+  $("#share").onclick = () => shareCard(q, i);
   if ($("#next")) $("#next").onclick = () => search(i + 1);
 }
 function showMiss(q) {
@@ -270,6 +280,71 @@ function copy(txt) {
     const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
   }).finally(() => { $("#toast").classList.add("on"); setTimeout(() => $("#toast").classList.remove("on"), 2200); });
 }
+// ---- imagen para compartir (formato historia 1080×1920)
+const FONT = '"Segoe UI Black","Noto Sans",Arial,sans-serif', MONO = 'Consolas,Inconsolata,monospace';
+let logoImg = null;
+function loadLogo() { return logoImg ? Promise.resolve(logoImg) : new Promise(r => { const im = new Image(); im.onload = () => r(logoImg = im); im.onerror = () => r(null); im.src = "logo.png"; }); }
+function fitFont(c, txt, weight, fam, size, maxW) { do { c.font = `${weight} ${size}px ${fam}`; size -= 4; } while (c.measureText(txt).width > maxW && size > 20); }
+async function makeCard(q, i) {
+  await Promise.all([document.fonts.load(`900 80px "Noto Sans"`), document.fonts.load(`700 40px Inconsolata`)]).catch(() => {});
+  const logo = await loadLogo();
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const g = c.createRadialGradient(W / 2, 640, 0, W / 2, 640, 1300);
+  g.addColorStop(0, "#12395a"); g.addColorStop(.34, "#0a2340"); g.addColorStop(.64, "#04101f"); g.addColorStop(1, "#01040a");
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "rgba(95,227,255,.07)"; c.lineWidth = 2;
+  for (let x = 0; x <= W; x += 90) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y <= H; y += 90) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.textAlign = "center"; c.textBaseline = "middle";
+  const glow = (col, blur) => { c.shadowColor = col; c.shadowBlur = blur; };
+  // marca
+  c.font = `900 62px ${FONT}`;
+  const parts = [["mate", "#f4fbff"], ["m", "#ffd24a"], ["ática", "#f4fbff"], ["m", "#ffd24a"], ["ente", "#f4fbff"]];
+  const tw = parts.reduce((a, p) => a + c.measureText(p[0]).width, 0), lw = logo ? 104 : 0;
+  let x = W / 2 - (tw + lw) / 2;
+  if (logo) { c.save(); c.beginPath(); c.arc(x + 44, 190, 44, 0, 7); c.clip(); c.drawImage(logo, x, 146, 88, 88); c.restore(); x += lw; }
+  c.textAlign = "left";
+  for (const [t, col] of parts) { glow(col === "#ffd24a" ? "rgba(255,200,60,.8)" : "rgba(95,227,255,.8)", 18); c.fillStyle = col; c.fillText(t, x, 194); x += c.measureText(t).width; }
+  c.textAlign = "center";
+  // π
+  glow("rgba(95,227,255,.9)", 50); c.fillStyle = "#5fe3ff"; c.font = `900 300px ${FONT}`; c.fillText("π", W / 2, 520);
+  // número
+  glow("rgba(95,227,255,.5)", 12); c.fillStyle = "#cfe6f5"; c.font = `900 60px ${FONT}`; c.fillText("Mi número", W / 2, 790);
+  glow("rgba(95,227,255,.9)", 24); c.fillStyle = "#f2fbff"; fitFont(c, q, 700, MONO, 130, 960); c.fillText(q, W / 2, 900);
+  glow("rgba(95,227,255,.5)", 12); c.fillStyle = "#cfe6f5"; c.font = `900 60px ${FONT}`; c.fillText("está en la posición", W / 2, 1030);
+  const pos = fmt(i + 1); glow("rgba(255,210,74,.9)", 40); c.fillStyle = "#ffd24a"; fitFont(c, pos, 900, FONT, 200, 980); c.fillText(pos, W / 2, 1180);
+  // tira de cifras con el número marcado
+  const L = 7, a = Math.max(0, i - L), pre = (a === 0 ? "3," : "…") + PI.slice(a, i), post = PI.slice(i + q.length, i + q.length + L) + "…";
+  fitFont(c, pre + q + post, 700, MONO, 54, 1000);
+  const wPre = c.measureText(pre).width, wQ = c.measureText(q).width, wAll = c.measureText(pre + q + post).width;
+  let sx = W / 2 - wAll / 2; c.textAlign = "left"; c.shadowBlur = 0;
+  c.fillStyle = "#5d7d97"; c.fillText(pre, sx, 1370);
+  glow("rgba(255,210,74,.9)", 16); c.fillStyle = "#ffd24a"; c.fillText(q, sx + wPre, 1370);
+  c.fillRect(sx + wPre, 1405, wQ, 7);
+  c.shadowBlur = 0; c.fillStyle = "#5d7d97"; c.fillText(post, sx + wPre + wQ, 1370);
+  c.textAlign = "center"; c.fillStyle = "#86a7c0"; c.font = `600 40px ${FONT}`; c.fillText("entre los 10.000.000 primeros decimales de π", W / 2, 1480);
+  // llamada
+  glow("rgba(95,227,255,.5)", 12); c.fillStyle = "#f2fbff"; c.font = `900 64px ${FONT}`; c.fillText("¿Y el tuyo?", W / 2, 1680);
+  glow("rgba(95,227,255,.9)", 20); c.fillStyle = "#5fe3ff"; c.font = `900 50px ${FONT}`; c.fillText("mat3maticamente.github.io/pi", W / 2, 1770);
+  return cv;
+}
+async function shareCard(q, i) {
+  const b = $("#share"), label = b.textContent; b.textContent = "Creando imagen…"; b.disabled = true;
+  try {
+    const cv = await makeCard(q, i);
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const file = new File([blob], `mi-numero-${q}-en-pi.png`, { type: "image/png" });
+    const text = `Mi número ${q} sale en la posición ${fmt(i + 1)} de π. ¿Y el tuyo? https://mat3maticamente.github.io/pi/`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); } catch (e) { /* cancelado */ }
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } finally { b.textContent = label; b.disabled = false; }
+}
+window.__makeCard = makeCard;
+
 $("#f").addEventListener("submit", e => { e.preventDefault(); search(); });
 $("#q").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
 document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#q").value = c.dataset.v; search(); });
